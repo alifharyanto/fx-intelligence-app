@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMate AI — Register</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-background flex flex-col justify-between px-gutter-xl py-section border-x border-border">
+
+    <main class="flex-1 flex flex-col justify-center gap-gutter-xl">
+
+      <!-- Centered Logo Mark + Title -->
+      <header class="flex flex-col items-center text-center gap-gutter-md">
+        <div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 12 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="6,1.5 11,10.5 1,10.5"/>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-pure text-balance">
+            Buat akun baru
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">
+            Mulai atur tugas dan obrolanmu dengan TaskMate AI.
+          </p>
+        </div>
+      </header>
+
+      <!-- Register Form -->
+      <form id="register-form" class="flex flex-col gap-gutter-md">
+
+        <!-- Nama lengkap -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Nama lengkap</span>
+          <input
+            type="text"
+            autocomplete="name"
+            placeholder="Rizky Pratama"
+            required
+            class="w-full bg-surface border border-border-strong rounded-md px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-pure placeholder:text-text-tertiary focus:outline-none focus-visible:ring-1 focus-visible:ring-primary focus:border-primary transition-colors duration-state-change"
+          >
+        </label>
+
+        <!-- Email -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+          <input
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="rizky@contoh.id"
+            required
+            class="w-full bg-surface border border-border-strong rounded-md px-gutter-md py-gutter-sm font-body text-body-sm text-on-surface-pure placeholder:text-text-tertiary focus:outline-none focus-visible:ring-1 focus-visible:ring-primary focus:border-primary transition-colors duration-state-change"
+          >
+        </label>
+
+        <!-- Password -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="register-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Password</label>
+          <div class="flex items-center gap-gutter-sm w-full bg-surface border border-border-strong rounded-md px-gutter-md py-gutter-sm focus-within:border-primary transition-colors duration-state-change">
+            <input
+              id="register-password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Minimal 8 karakter"
+              required
+              class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-sm text-on-surface-pure placeholder:text-text-tertiary focus:ring-0 focus:outline-none"
+            >
+            <button
+              type="button"
+              data-toggle-target="register-password"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+              class="toggle-pw-btn inline-flex items-center justify-center text-text-secondary hover:text-on-surface-pure transition-colors duration-state-change shrink-0"
+            >
+              <i data-lucide="eye" class="w-4 h-4 icon-eye" aria-hidden="true"></i>
+              <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Konfirmasi password -->
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="register-confirm-password" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Konfirmasi password</label>
+          <div class="flex items-center gap-gutter-sm w-full bg-surface border border-border-strong rounded-md px-gutter-md py-gutter-sm focus-within:border-primary transition-colors duration-state-change">
+            <input
+              id="register-confirm-password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Ulangi password"
+              required
+              class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-sm text-on-surface-pure placeholder:text-text-tertiary focus:ring-0 focus:outline-none"
+            >
+            <button
+              type="button"
+              data-toggle-target="register-confirm-password"
+              aria-label="Tampilkan konfirmasi password"
+              aria-pressed="false"
+              class="toggle-pw-btn inline-flex items-center justify-center text-text-secondary hover:text-on-surface-pure transition-colors duration-state-change shrink-0"
+            >
+              <i data-lucide="eye" class="w-4 h-4 icon-eye" aria-hidden="true"></i>
+              <i data-lucide="eye-off" class="w-4 h-4 icon-eye-off hidden" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Submit Button -->
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="submit"
+          class="mt-gutter-xs w-full inline-flex items-center justify-center bg-primary text-on-primary rounded-sm px-gutter-lg py-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <span data-design-text-token="label-md">Daftar</span>
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-gutter-md" role="separator" aria-label="atau">
+        <span class="flex-1 h-px bg-border"></span>
+        <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">atau</span>
+        <span class="flex-1 h-px bg-border"></span>
+      </div>
+
+      <!-- Monochrome Google Button -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="w-full inline-flex items-center justify-center gap-gutter-sm bg-secondary text-on-secondary border border-border-strong rounded-sm px-gutter-lg py-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-elevated focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21.35 11.1H12v2.98h5.35c-.23 1.48-1.74 4.35-5.35 4.35-3.22 0-5.85-2.67-5.85-5.93s2.63-5.93 5.85-5.93c1.83 0 3.06.78 3.76 1.45l2.56-2.47C16.68 4.02 14.55 3.1 12 3.1 7.08 3.1 3.1 7.08 3.1 12s3.98 8.9 8.9 8.9c5.13 0 8.53-3.61 8.53-8.69 0-.58-.06-1.03-.18-1.11z"/>
+        </svg>
+        <span data-design-text-token="label-md">Lanjutkan dengan Google</span>
+      </button>
+
+    </main>
+
+    <!-- Bottom Login Prompt -->
+    <footer class="pt-gutter-lg text-center">
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary">
+        Sudah punya akun?
+        <a href="#login" class="text-on-surface-pure underline underline-offset-4 hover:text-on-surface transition-colors duration-state-change">Masuk</a>
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+
+      document.querySelectorAll('.toggle-pw-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.toggleTarget);
+          const isPassword = input.type === 'password';
+          input.type = isPassword ? 'text' : 'password';
+          btn.setAttribute('aria-pressed', String(isPassword));
+          btn.querySelector('.icon-eye').classList.toggle('hidden', isPassword);
+          btn.querySelector('.icon-eye-off').classList.toggle('hidden', !isPassword);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMate AI — Empty Chat</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-background flex flex-col relative border-x border-border">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin h-14 flex items-center justify-between">
+      <button
+        id="menu-btn"
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Buka menu riwayat obrolan"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+
+      <!-- Mode Selector -->
+      <div class="relative">
+        <button
+          id="mode-selector-btn"
+          data-component-id="button-secondary"
+          data-component-type="button"
+          data-component-variant="secondary"
+          type="button"
+          aria-expanded="false"
+          aria-haspopup="listbox"
+          class="inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary border border-border-strong rounded-sm px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-elevated focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <span id="mode-label" data-design-text-token="label-md">Chat Umum</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-text-secondary" aria-hidden="true"></i>
+        </button>
+
+        <!-- Mode Dropdown -->
+        <div
+          id="mode-menu"
+          role="listbox"
+          aria-label="Pilih mode asisten"
+          hidden
+          class="absolute left-1/2 -translate-x-1/2 mt-gutter-sm w-48 bg-surface border border-border-strong rounded-sm p-gutter-xs z-30"
+        >
+          <button type="button" role="option" aria-selected="true" data-mode="Chat Umum" class="mode-option w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-label text-label-md text-on-surface-pure bg-surface-elevated flex items-center justify-between">
+            <span>Chat Umum</span>
+            <i data-lucide="check" class="w-3.5 h-3.5 text-on-surface-pure" aria-hidden="true"></i>
+          </button>
+          <button type="button" role="option" aria-selected="false" data-mode="Todo Planner" class="mode-option w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-label text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-elevated flex items-center justify-between transition-colors duration-state-change">
+            <span>Todo Planner</span>
+          </button>
+          <button type="button" role="option" aria-selected="false" data-mode="Quick Notes" class="mode-option w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-label text-label-md text-text-secondary hover:text-on-surface hover:bg-surface-elevated flex items-center justify-between transition-colors duration-state-change">
+            <span>Quick Notes</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        id="new-chat-btn"
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Obrolan baru"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="square-pen" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Empty State Content -->
+    <main class="flex-1 px-page-margin pt-section pb-28 flex flex-col justify-center gap-section">
+
+      <!-- Centered Logo Mark + Greeting -->
+      <section class="flex flex-col items-center text-center gap-gutter-md px-gutter-sm">
+        <div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 12 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="6,1.5 11,10.5 1,10.5"/>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface-pure text-balance">
+            Hai, mau ngerjain apa hari ini?
+          </h1>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">
+            Pilih salah satu topik di bawah atau langsung ketik kebutuhanmu.
+          </p>
+        </div>
+      </section>
+
+      <!-- 2x2 Suggestion Grid -->
+      <section aria-label="Saran percakapan" class="grid grid-cols-2 gap-gutter-sm items-stretch">
+        <button
+          type="button"
+          data-suggestion="Bantu aku susun prioritas hari ini"
+          data-component-id="card-interactive"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="suggestion-card h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-lg text-left hover:border-border-strong hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <i data-lucide="list-todo" class="w-4 h-4 text-on-surface-pure shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+            Bantu aku susun prioritas hari ini
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-suggestion="Aku mau curhat"
+          data-component-id="card-interactive"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="suggestion-card h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-lg text-left hover:border-border-strong hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <i data-lucide="message-circle" class="w-4 h-4 text-on-surface-pure shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+            Aku mau curhat
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-suggestion="Jelaskan konsep yang susah dipahami"
+          data-component-id="card-interactive"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="suggestion-card h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-lg text-left hover:border-border-strong hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <i data-lucide="book-open" class="w-4 h-4 text-on-surface-pure shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+            Jelaskan konsep yang susah dipahami
+          </span>
+        </button>
+
+        <button
+          type="button"
+          data-suggestion="Tambah tugas baru"
+          data-component-id="card-interactive"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="suggestion-card h-full bg-surface border border-border rounded-md p-gutter-md flex flex-col justify-between gap-gutter-lg text-left hover:border-border-strong hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4 text-on-surface-pure shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+            Tambah tugas baru
+          </span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Input Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-background border-t border-border px-page-margin py-gutter-md z-20">
+      <form id="chat-form" class="w-full">
+        <div
+          data-component-id="input-field-icon"
+          data-component-type="input-field"
+          data-component-variant="with-icon"
+          class="flex items-center gap-gutter-sm w-full bg-surface border border-border-strong rounded-md px-gutter-sm py-gutter-xs focus-within:border-primary transition-colors duration-state-change ease-state-change"
+        >
+          <button
+            id="attach-btn"
+            type="button"
+            aria-label="Tambah tugas atau lampiran"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full text-text-secondary hover:text-on-surface-pure hover:bg-surface-elevated transition-colors duration-state-change ease-state-change shrink-0"
+          >
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Ketik pesan..."
+            aria-label="Ketik pesan"
+            autocomplete="off"
+            class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-sm text-on-surface placeholder:text-text-tertiary focus:ring-0 focus:outline-none"
+          >
+          <button
+            id="send-btn"
+            type="submit"
+            aria-label="Kirim pesan"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary hover:bg-on-surface transition-colors duration-state-change ease-state-change shrink-0"
+          >
+            <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+    </footer>
+
+    <!-- Slide-over History Drawer -->
+    <div id="drawer-backdrop" hidden class="fixed inset-0 bg-background/80 z-30 max-w-md mx-auto">
+      <aside aria-label="Riwayat obrolan" class="w-72 h-full bg-surface border-r border-border p-page-margin flex flex-col justify-between">
+        <div class="flex flex-col gap-gutter-lg">
+          <div class="flex items-center justify-between border-b border-border pb-gutter-md">
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-pure">TaskMate AI</span>
+            <button id="close-drawer-btn" type="button" aria-label="Tutup menu" class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-text-secondary hover:text-on-surface-pure">
+              <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary px-gutter-sm pb-gutter-xs">HARI INI</span>
+            <button type="button" class="w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+              Tugas Kalkulus &amp; Laporan
+            </button>
+            <button type="button" class="w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+              Jadwal Belajar Minggu Ini
+            </button>
+            <button type="button" class="w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change">
+              Daftar Belanja Bulanan
+            </button>
+          </div>
+        </div>
+
+        <div class="border-t border-border pt-gutter-md flex items-center justify-between">
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">GEIST MONO v1.0</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface">PRO</span>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+
+      const modeBtn = document.getElementById('mode-selector-btn');
+      const modeMenu = document.getElementById('mode-menu');
+      const modeLabel = document.getElementById('mode-label');
+      const modeOptions = document.querySelectorAll('.mode-option');
+
+      modeBtn.addEventListener('click', () => {
+        const isHidden = modeMenu.hasAttribute('hidden');
+        if (isHidden) {
+          modeMenu.removeAttribute('hidden');
+          modeBtn.setAttribute('aria-expanded', 'true');
+        } else {
+          modeMenu.setAttribute('hidden', '');
+          modeBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      modeOptions.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          modeLabel.textContent = opt.dataset.mode;
+          modeMenu.setAttribute('hidden', '');
+          modeBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      const menuBtn = document.getElementById('menu-btn');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const closeDrawerBtn = document.getElementById('close-drawer-btn');
+
+      menuBtn.addEventListener('click', () => drawerBackdrop.removeAttribute('hidden'));
+      closeDrawerBtn.addEventListener('click', () => drawerBackdrop.setAttribute('hidden', ''));
+      drawerBackdrop.addEventListener('click', (e) => {
+        if (e.target === drawerBackdrop) drawerBackdrop.setAttribute('hidden', '');
+      });
+
+      const chatInput = document.getElementById('chat-input');
+      document.querySelectorAll('.suggestion-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          chatInput.value = card.dataset.suggestion;
+          chatInput.focus();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

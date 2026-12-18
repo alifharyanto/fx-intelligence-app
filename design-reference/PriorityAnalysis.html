@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMate AI — AI Priority Analysis</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-background flex flex-col relative border-x border-border">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin h-14 flex items-center justify-between">
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Buka menu riwayat obrolan"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary border border-border-strong rounded-sm px-gutter-md py-gutter-xs font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-elevated focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <span data-design-text-token="label-md">Todo Planner</span>
+        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-text-secondary" aria-hidden="true"></i>
+      </button>
+
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Obrolan baru"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="square-pen" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Chat Thread -->
+    <main class="flex-1 px-page-margin pt-section pb-32 flex flex-col gap-section overflow-y-auto">
+
+      <!-- User Request -->
+      <div class="flex flex-col items-end gap-gutter-xs">
+        <article
+          data-component-id="card-elevated"
+          data-component-type="card"
+          data-component-variant="elevated"
+          class="max-w-[85%] bg-surface-elevated border border-border rounded-md px-gutter-lg py-gutter-md"
+        >
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface text-pretty">
+            Analisis prioritas tugasku hari ini dan buatkan jadwal waktunya.
+          </p>
+        </article>
+      </div>
+
+      <!-- AI Priority Analysis Message -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="flex flex-col gap-gutter-lg"
+      >
+        <!-- Circular Brand Mark -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+              <polygon points="6,1.5 11,10.5 1,10.5"/>
+            </svg>
+          </div>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">
+            TASKMATE AI · ANALISIS PRIORITAS
+          </span>
+        </div>
+
+        <!-- Three Stacked Priority Cards -->
+        <div class="flex flex-col gap-gutter-md">
+
+          <!-- PRIORITAS TINGGI -->
+          <section
+            class="bg-surface-elevated border border-primary rounded-md p-gutter-lg flex flex-col gap-gutter-sm"
+            style="border-left: 3px solid #FFFFFF;"
+          >
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure">
+                PRIORITAS TINGGI
+              </span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure border border-border-strong rounded-sm px-gutter-sm py-0.5 tabular-nums">
+                09.00 - 10.30
+              </span>
+            </div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-pure">
+              Kerjakan Tugas Kalkulus Bab 4
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+              Deadline besok pagi dan butuh fokus 2 jam.
+            </p>
+          </section>
+
+          <!-- PRIORITAS SEDANG -->
+          <section
+            class="bg-surface border border-border-strong rounded-md p-gutter-lg flex flex-col gap-gutter-sm"
+            style="border-left: 3px solid #888888;"
+          >
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">
+                PRIORITAS SEDANG
+              </span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface border border-border-strong rounded-sm px-gutter-sm py-0.5 tabular-nums">
+                13.30 - 15.00
+              </span>
+            </div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-pure">
+              Susun Laporan Kerja Mingguan
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">
+              Tenggat hari Jumat, siapkan kerangka hari ini.
+            </p>
+          </section>
+
+          <!-- PRIORITAS RENDAH -->
+          <section
+            class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-sm"
+            style="border-left: 3px solid #333333;"
+          >
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary">
+                PRIORITAS RENDAH
+              </span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary border border-border rounded-sm px-gutter-sm py-0.5 tabular-nums">
+                17.00 - 17.30
+              </span>
+            </div>
+            <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-text-secondary">
+              Beli Kado Ulang Tahun
+            </h2>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-secondary text-pretty">
+              Jadwal fleksibel, bisa dipesan sore nanti.
+            </p>
+          </section>
+
+        </div>
+
+        <!-- Encouraging Message + Action Buttons -->
+        <div class="flex flex-col gap-gutter-md">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface text-pretty">
+            Fokus satu per satu mulai dari kalkulus pagi ini—ritme kerjamu bakal jauh lebih tenang.
+          </p>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button
+              id="add-schedule-btn"
+              data-component-id="button-primary"
+              data-component-type="button"
+              data-component-variant="primary"
+              type="button"
+              class="flex-1 inline-flex items-center justify-center bg-primary text-on-primary rounded-sm px-gutter-md py-gutter-sm font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+            >
+              <span data-design-text-token="label-md">Tambahkan ke jadwal</span>
+            </button>
+            <button
+              id="reset-plan-btn"
+              data-component-id="button-secondary"
+              data-component-type="button"
+              data-component-variant="secondary"
+              type="button"
+              class="inline-flex items-center justify-center bg-secondary text-on-secondary border border-border-strong rounded-sm px-gutter-md py-gutter-sm font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-elevated focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+            >
+              <span data-design-text-token="label-md">Atur ulang</span>
+            </button>
+          </div>
+        </div>
+
+      </article>
+
+    </main>
+
+    <!-- Bottom Input Bar -->
+    <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-background border-t border-border px-page-margin py-gutter-md z-20">
+      <form class="w-full">
+        <div
+          data-component-id="input-field-icon"
+          data-component-type="input-field"
+          data-component-variant="with-icon"
+          class="flex items-center gap-gutter-sm w-full bg-surface border border-border-strong rounded-md px-gutter-sm py-gutter-xs focus-within:border-primary transition-colors duration-state-change ease-state-change"
+        >
+          <button
+            type="button"
+            aria-label="Tambah tugas atau lampiran"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full text-text-secondary hover:text-on-surface-pure hover:bg-surface-elevated transition-colors duration-state-change ease-state-change shrink-0"
+          >
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <input
+            type="text"
+            placeholder="Ketik pesan..."
+            aria-label="Ketik pesan"
+            autocomplete="off"
+            class="flex-1 min-w-0 bg-transparent border-0 p-0 font-body text-body-sm text-on-surface placeholder:text-text-tertiary focus:ring-0 focus:outline-none"
+          >
+          <button
+            type="submit"
+            aria-label="Kirim pesan"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary hover:bg-on-surface transition-colors duration-state-change ease-state-change shrink-0"
+          >
+            <i data-lucide="arrow-up" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+    </footer>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+
+      const addBtn = document.getElementById('add-schedule-btn');
+      addBtn.addEventListener('click', () => {
+        const span = addBtn.querySelector('span');
+        span.textContent = 'Ditambahkan ke jadwal';
+      });
+    });
+  </script>
+</body>
+</html>

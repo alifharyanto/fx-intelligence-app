@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMate AI — Todo List</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-background flex flex-col relative border-x border-border">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-background border-b border-border px-page-margin h-14 flex items-center justify-between">
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Kembali ke obrolan"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+
+      <h1 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-pure">
+        Todo List
+      </h1>
+
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Filter tugas"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-on-surface hover:bg-surface-elevated transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="sliders-horizontal" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <!-- Primary CTA + Segmented Tabs -->
+    <div class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-lg bg-background">
+      <button
+        id="analyze-btn"
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="w-full inline-flex items-center justify-center bg-primary text-on-primary rounded-sm px-gutter-lg py-gutter-md font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <span data-design-text-token="label-md">✨ Analisis Prioritas</span>
+      </button>
+
+      <!-- Underline Segmented Tabs -->
+      <nav aria-label="Filter status tugas" class="grid grid-cols-3 border-b border-border">
+        <button
+          type="button"
+          data-tab="all"
+          aria-selected="true"
+          class="tab-btn py-gutter-md font-label text-label-md text-on-surface-pure border-b-2 border-primary text-center transition-colors duration-state-change"
+        >
+          Semua
+        </button>
+        <button
+          type="button"
+          data-tab="today"
+          aria-selected="false"
+          class="tab-btn py-gutter-md font-label text-label-md text-text-secondary border-b-2 border-transparent hover:text-on-surface text-center transition-colors duration-state-change"
+        >
+          Hari ini
+        </button>
+        <button
+          type="button"
+          data-tab="done"
+          aria-selected="false"
+          class="tab-btn py-gutter-md font-label text-label-md text-text-secondary border-b-2 border-transparent hover:text-on-surface text-center transition-colors duration-state-change"
+        >
+          Selesai
+        </button>
+      </nav>
+    </div>
+
+    <!-- Task List -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-28 flex flex-col gap-gutter-md">
+
+      <!-- Task 1: Unchecked (Kuliah) -->
+      <article
+        data-status="today"
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="outlined"
+        class="task-card bg-surface border border-border rounded-md p-gutter-lg flex items-start gap-gutter-md hover:border-border-strong transition-colors duration-state-change"
+      >
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="false"
+          aria-label="Tandai Tugas Kalkulus Bab 4 selesai"
+          class="task-checkbox mt-0.5 w-5 h-5 rounded-none border border-border-strong bg-background flex items-center justify-center shrink-0 transition-colors duration-state-change"
+        >
+          <i data-lucide="check" class="w-3.5 h-3.5 text-on-primary hidden" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-sm" class="task-title font-title text-title-sm text-on-surface-pure text-pretty">
+            Kerjakan Tugas Kalkulus Bab 4
+          </h2>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              BESOK, 10.00
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure border border-border-strong rounded-full px-gutter-sm py-0.5">
+              Kuliah
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              ~45 mnt
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Task 2: Unchecked (Kerja) -->
+      <article
+        data-status="all"
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="outlined"
+        class="task-card bg-surface border border-border rounded-md p-gutter-lg flex items-start gap-gutter-md hover:border-border-strong transition-colors duration-state-change"
+      >
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="false"
+          aria-label="Tandai Susun Laporan Kerja Mingguan selesai"
+          class="task-checkbox mt-0.5 w-5 h-5 rounded-none border border-border-strong bg-background flex items-center justify-center shrink-0 transition-colors duration-state-change"
+        >
+          <i data-lucide="check" class="w-3.5 h-3.5 text-on-primary hidden" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-sm" class="task-title font-title text-title-sm text-on-surface-pure text-pretty">
+            Susun Laporan Kerja Mingguan
+          </h2>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              JUMAT, 17.00
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure border border-border-strong rounded-full px-gutter-sm py-0.5">
+              Kerja
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              ~1 jam 30 mnt
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Task 3: Unchecked (Pribadi) -->
+      <article
+        data-status="today"
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="outlined"
+        class="task-card bg-surface border border-border rounded-md p-gutter-lg flex items-start gap-gutter-md hover:border-border-strong transition-colors duration-state-change"
+      >
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="false"
+          aria-label="Tandai Beli Kado Ulang Tahun selesai"
+          class="task-checkbox mt-0.5 w-5 h-5 rounded-none border border-border-strong bg-background flex items-center justify-center shrink-0 transition-colors duration-state-change"
+        >
+          <i data-lucide="check" class="w-3.5 h-3.5 text-on-primary hidden" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-sm" class="task-title font-title text-title-sm text-on-surface-pure text-pretty">
+            Beli Kado Ulang Tahun
+          </h2>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              HARI INI, 20.00
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure border border-border-strong rounded-full px-gutter-sm py-0.5">
+              Pribadi
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              ~30 mnt
+            </span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Task 4: Checked (Completed) -->
+      <article
+        data-status="done"
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="outlined"
+        class="task-card bg-surface border border-border rounded-md p-gutter-lg flex items-start gap-gutter-md hover:border-border-strong transition-colors duration-state-change"
+      >
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked="true"
+          aria-label="Tandai Review Catatan Struktur Data belum selesai"
+          class="task-checkbox mt-0.5 w-5 h-5 rounded-none border border-primary bg-primary flex items-center justify-center shrink-0 transition-colors duration-state-change"
+        >
+          <i data-lucide="check" class="w-3.5 h-3.5 text-on-primary" aria-hidden="true"></i>
+        </button>
+
+        <div class="flex-1 min-w-0 flex flex-col gap-gutter-sm">
+          <h2 data-design-text-token="title-sm" class="task-title font-title text-title-sm text-text-secondary line-through text-pretty">
+            Review Catatan Struktur Data
+          </h2>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              HARI INI, 08.30
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-pure border border-border-strong rounded-full px-gutter-sm py-0.5">
+              Kuliah
+            </span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary tabular-nums">
+              ~25 mnt
+            </span>
+          </div>
+        </div>
+      </article>
+
+    </main>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md pointer-events-none px-page-margin pb-section flex justify-end z-20">
+      <button
+        id="fab-add-task"
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Tambah tugas baru"
+        class="pointer-events-auto inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary text-on-primary hover:bg-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+      >
+        <i data-lucide="plus" class="w-6 h-6" aria-hidden="true"></i>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const taskCards = document.querySelectorAll('.task-card');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+
+          tabBtns.forEach((b) => {
+            const active = b === btn;
+            b.setAttribute('aria-selected', String(active));
+            b.classList.toggle('text-on-surface-pure', active);
+            b.classList.toggle('border-primary', active);
+            b.classList.toggle('text-text-secondary', !active);
+            b.classList.toggle('border-transparent', !active);
+          });
+
+          taskCards.forEach((card) => {
+            const status = card.dataset.status;
+            const show =
+              target === 'all' ||
+              (target === 'today' && status === 'today') ||
+              (target === 'done' && status === 'done');
+            if (show) {
+              card.removeAttribute('hidden');
+            } else {
+              card.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      document.querySelectorAll('.task-checkbox').forEach((box) => {
+        box.addEventListener('click', () => {
+          const isChecked = box.getAttribute('aria-checked') === 'true';
+          const next = !isChecked;
+          box.setAttribute('aria-checked', String(next));
+
+          box.classList.toggle('bg-primary', next);
+          box.classList.toggle('border-primary', next);
+          box.classList.toggle('bg-background', !next);
+          box.classList.toggle('border-border-strong', !next);
+
+          const icon = box.querySelector('svg');
+          if (icon) icon.classList.toggle('hidden', !next);
+
+          const card = box.closest('.task-card');
+          const title = card.querySelector('.task-title');
+          title.classList.toggle('line-through', next);
+          title.classList.toggle('text-text-secondary', next);
+          title.classList.toggle('text-on-surface-pure', !next);
+          card.dataset.status = next ? 'done' : 'today';
+        });
+      });
+    });
+  </script>
+</body>
+</html>

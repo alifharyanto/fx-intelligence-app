@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskMate AI — Navigation Drawer</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    [hidden] { display: none !important; }
+    * { box-shadow: none !important; }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-screen w-full max-w-md mx-auto bg-background flex flex-col relative border-x border-border overflow-hidden">
+
+    <!-- Background Chat Screen (Dimmed under 70% black overlay) -->
+    <div aria-hidden="true" class="min-h-screen flex flex-col">
+      <header class="bg-background border-b border-border px-page-margin h-14 flex items-center justify-between">
+        <span class="inline-flex items-center justify-center w-9 h-9 text-on-surface">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </span>
+        <span class="inline-flex items-center justify-center gap-gutter-xs bg-secondary text-on-secondary border border-border-strong rounded-sm px-gutter-md py-gutter-xs font-label text-label-md">
+          <span>Todo Planner</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-text-secondary"></i>
+        </span>
+        <span class="inline-flex items-center justify-center w-9 h-9 text-on-surface">
+          <i data-lucide="square-pen" class="w-5 h-5"></i>
+        </span>
+      </header>
+
+      <div class="flex-1 px-page-margin pt-section pb-32 flex flex-col gap-section">
+        <div class="flex justify-center">
+          <span class="font-mono text-mono-xs text-text-secondary border border-border rounded-full px-gutter-md py-gutter-xs tabular-nums">
+            HARI INI · 09:41
+          </span>
+        </div>
+
+        <div class="flex flex-col items-end gap-gutter-xs">
+          <div class="max-w-[85%] bg-surface-elevated border border-border rounded-md px-gutter-lg py-gutter-md">
+            <p class="font-body text-body-md text-on-surface">
+              Aku punya tugas kalkulus besok jam 10, laporan kerja Jumat, dan harus beli kado.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-6 h-6 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="6,1.5 11,10.5 1,10.5"/>
+              </svg>
+            </div>
+            <span class="font-mono text-mono-xs text-text-secondary">TASKMATE AI</span>
+          </div>
+          <p class="font-body text-body-md text-on-surface">
+            Berikut urutan prioritas tugasmu berdasarkan tenggat waktu terdekat dan dampaknya:
+          </p>
+        </div>
+      </div>
+
+      <div class="border-t border-border px-page-margin py-gutter-md bg-background">
+        <div class="flex items-center gap-gutter-sm w-full bg-surface border border-border-strong rounded-md px-gutter-sm py-gutter-xs">
+          <span class="inline-flex items-center justify-center w-8 h-8 text-text-secondary">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </span>
+          <span class="flex-1 font-body text-body-sm text-text-tertiary">Ketik pesan...</span>
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary">
+            <i data-lucide="arrow-up" class="w-4 h-4"></i>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 70% Black Dimmed Overlay + Open Left Drawer -->
+    <div class="fixed inset-0 max-w-md mx-auto bg-background/70 z-30 flex">
+      <aside aria-label="Menu navigasi dan riwayat obrolan" class="w-[82%] max-w-[320px] min-h-screen bg-background border-r border-border flex flex-col justify-between">
+
+        <!-- Top Controls & Scrollable History -->
+        <div class="flex-1 flex flex-col gap-gutter-lg p-page-margin overflow-y-auto">
+
+          <!-- Solid White New Chat Button -->
+          <button
+            data-component-id="button-primary"
+            data-component-type="button"
+            data-component-variant="primary"
+            type="button"
+            class="w-full inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary rounded-sm px-gutter-lg py-gutter-sm font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-on-surface focus-visible:outline focus-visible:outline-1 focus-visible:outline-primary"
+          >
+            <i data-lucide="pencil" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="label-md">New Chat</span>
+          </button>
+
+          <!-- Search Field -->
+          <div class="flex items-center gap-gutter-sm bg-surface border border-border rounded-sm px-gutter-md py-gutter-sm focus-within:border-border-strong transition-colors duration-state-change">
+            <i data-lucide="search" class="w-4 h-4 text-text-secondary shrink-0" aria-hidden="true"></i>
+            <input
+              id="drawer-search"
+              type="search"
+              placeholder="Cari obrolan..."
+              aria-label="Cari obrolan"
+              class="w-full bg-transparent border-0 p-0 font-body text-body-sm text-on-surface placeholder:text-text-tertiary focus:ring-0 focus:outline-none"
+            >
+          </div>
+
+          <!-- Todo List Menu Item -->
+          <nav aria-label="Menu utama" class="border-b border-border pb-gutter-md">
+            <button
+              type="button"
+              class="w-full flex items-center gap-gutter-md px-gutter-sm py-gutter-sm rounded-sm font-label text-label-md text-on-surface hover:bg-surface-elevated transition-colors duration-state-change"
+            >
+              <i data-lucide="list-checks" class="w-4 h-4 text-on-surface-pure shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="label-md">Todo List</span>
+            </button>
+          </nav>
+
+          <!-- Chat History Groups -->
+          <div class="flex flex-col gap-gutter-xl">
+
+            <!-- HARI INI -->
+            <section class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary uppercase px-gutter-sm pb-gutter-xs">
+                HARI INI
+              </h2>
+              <button
+                type="button"
+                aria-current="page"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm bg-surface-elevated font-body text-body-sm text-on-surface-pure truncate"
+              >
+                Prioritas tugas minggu ini
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Tugas kalkulus &amp; laporan
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Rencana belanja bulanan
+              </button>
+            </section>
+
+            <!-- KEMARIN -->
+            <section class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary uppercase px-gutter-sm pb-gutter-xs">
+                KEMARIN
+              </h2>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Curhat soal kuliah
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Ringkasan materi algoritma
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Ide kado ulang tahun
+              </button>
+            </section>
+
+            <!-- 7 HARI TERAKHIR -->
+            <section class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="mono-xs" class="font-mono text-mono-xs text-text-secondary uppercase px-gutter-sm pb-gutter-xs">
+                7 HARI TERAKHIR
+              </h2>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Jadwal belajar UTS
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Catatan rapat organisasi
+              </button>
+              <button
+                type="button"
+                class="history-item w-full text-left px-gutter-sm py-gutter-sm rounded-sm font-body text-body-sm text-text-secondary hover:text-on-surface hover:bg-surface-elevated transition-colors duration-state-change truncate"
+              >
+                Checklist persiapan magang
+              </button>
+            </section>
+
+          </div>
+        </div>
+
+        <!-- Bottom User Profile Row -->
+        <footer class="border-t border-border px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md bg-background">
+          <div class="flex items-center gap-gutter-md min-w-0">
+            <div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">R</span>
+            </div>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-pure truncate">
+              Rizky
+            </span>
+          </div>
+          <button
+            data-component-id="button-icon"
+            data-component-type="button"
+            data-component-variant="icon"
+            type="button"
+            aria-label="Pengaturan akun"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-sm text-text-secondary hover:text-on-surface-pure hover:bg-surface-elevated transition-colors duration-state-change shrink-0"
+          >
+            <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </footer>
+
+      </aside>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons({ attrs: { 'stroke-width': 1.5 } });
+      }
+
+      const searchInput = document.getElementById('drawer-search');
+      const items = document.querySelectorAll('.history-item');
+
+      searchInput.addEventListener('input', () => {
+        const query = searchInput.value.trim().toLowerCase();
+        items.forEach((item) => {
+          const match = item.textContent.toLowerCase().includes(query);
+          if (match) {
+            item.removeAttribute('hidden');
+          } else {
+            item.setAttribute('hidden', '');
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
