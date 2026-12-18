@@ -7,11 +7,11 @@ import { Icon } from '@/components/ui/Icon';
 import { BorderWidth, Layout, Radius, Spacing, Typography } from '@/constants/theme';
 import { relativeLabel } from '@/lib/relativeDate';
 import { useThemeColors, useUiStore } from '@/store/uiStore';
-import { ProposeTodosActionMeta } from '@/types';
+import { ChatMessageActionMeta } from '@/types';
 
 export interface ProposedTodosCardProps {
   messageId: string;
-  action: ProposeTodosActionMeta;
+  action: ChatMessageActionMeta;
   onConfirm: (messageId: string, selectedIndices: number[]) => Promise<void>;
   onDismiss: (messageId: string) => Promise<void>;
   onOpenTodos: () => void;
@@ -34,12 +34,15 @@ export function ProposedTodosCard({
   const [deselectedSet, setDeselectedSet] = useState<Set<number>>(() => new Set());
   const [submitting, setSubmitting] = useState(false);
 
+  const itemCount =
+    action.type === 'manage_todos' ? action.operations.length : action.todos.length;
+
   const selectedIndices = useMemo(
     () =>
-      action.todos
-        .map((_, idx) => idx)
-        .filter((idx) => !deselectedSet.has(idx)),
-    [action.todos, deselectedSet],
+      Array.from({ length: itemCount }, (_, idx) => idx).filter(
+        (idx) => !deselectedSet.has(idx),
+      ),
+    [itemCount, deselectedSet],
   );
 
   const toggleIndex = (idx: number) => {
@@ -109,8 +112,12 @@ export function ProposedTodosCard({
       <View style={styles.headerRow}>
         <Text style={[Typography.monoXs, { color: colors.textPure }]}>
           {action.status === 'saved'
-            ? 'TERSIMPAN KE TO DO LIST'
-            : 'TUGAS YANG DISIAPKAN'}
+            ? action.type === 'manage_todos'
+              ? 'PERUBAHAN DITERAPKAN'
+              : 'TERSIMPAN KE TO DO LIST'
+            : action.type === 'manage_todos'
+              ? 'PERUBAHAN TUGAS YANG DISIAPKAN'
+              : 'TUGAS YANG DISIAPKAN'}
         </Text>
         {action.status === 'saved' ? (
           <Icon name="check" variant="solid" size={14} color={colors.textPure} />
@@ -118,68 +125,133 @@ export function ProposedTodosCard({
       </View>
 
       <View style={styles.list}>
-        {action.todos.map((item, idx) => {
-          const checked = !deselectedSet.has(idx);
-          const rel = relativeLabel(
-            item.deadline,
-            item.deadlineHasTime,
-            new Date(),
-            timezone,
-          );
+        {action.type === 'propose_todos'
+          ? action.todos.map((item, idx) => {
+              const checked = !deselectedSet.has(idx);
+              const rel = relativeLabel(
+                item.deadline,
+                item.deadlineHasTime,
+                new Date(),
+                timezone,
+              );
 
-          return (
-            <Pressable
-              key={`${item.title}-${idx}`}
-              onPress={() => toggleIndex(idx)}
-              disabled={action.status !== 'pending'}
-              style={[
-                styles.itemRow,
-                { borderTopColor: colors.border },
-              ]}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked }}
-            >
-              {action.status === 'pending' ? (
-                <View style={styles.checkboxWrap}>
-                  <Icon
-                    name={checked ? 'square-check' : 'square'}
-                    variant={checked ? 'solid' : 'regular'}
-                    size={18}
-                    color={checked ? colors.primary : colors.borderStrong}
-                  />
-                </View>
-              ) : null}
-
-              <View style={styles.itemBody}>
-                <Text
-                  style={[
-                    Typography.titleSm,
-                    {
-                      color:
-                        action.status === 'pending' && !checked
-                          ? colors.textTertiary
-                          : colors.textPure,
-                    },
-                  ]}
+              return (
+                <Pressable
+                  key={`${item.title}-${idx}`}
+                  onPress={() => toggleIndex(idx)}
+                  disabled={action.status !== 'pending'}
+                  style={[styles.itemRow, { borderTopColor: colors.border }]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked }}
                 >
-                  {item.title}
-                </Text>
+                  {action.status === 'pending' ? (
+                    <View style={styles.checkboxWrap}>
+                      <Icon
+                        name={checked ? 'square-check' : 'square'}
+                        variant={checked ? 'solid' : 'regular'}
+                        size={18}
+                        color={checked ? colors.primary : colors.borderStrong}
+                      />
+                    </View>
+                  ) : null}
 
-                <View style={styles.metaRow}>
-                  <DeadlineLabel label={rel} />
-                  <CategoryTag category={item.category} />
-                </View>
-              </View>
-            </Pressable>
-          );
-        })}
+                  <View style={styles.itemBody}>
+                    <Text
+                      style={[
+                        Typography.titleSm,
+                        {
+                          color:
+                            action.status === 'pending' && !checked
+                              ? colors.textTertiary
+                              : colors.textPure,
+                        },
+                      ]}
+                    >
+                      {item.title}
+                    </Text>
+
+                    <View style={styles.metaRow}>
+                      <DeadlineLabel label={rel} />
+                      <CategoryTag category={item.category} />
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })
+          : action.operations.map((op, idx) => {
+              const checked = !deselectedSet.has(idx);
+              const isDelete = op.op === 'delete';
+              const newRel =
+                !isDelete && op.deadline !== undefined
+                  ? relativeLabel(
+                      op.deadline,
+                      op.deadlineHasTime ?? true,
+                      new Date(),
+                      timezone,
+                    )
+                  : null;
+
+              return (
+                <Pressable
+                  key={`${op.todoId}-${idx}`}
+                  onPress={() => toggleIndex(idx)}
+                  disabled={action.status !== 'pending'}
+                  style={[styles.itemRow, { borderTopColor: colors.border }]}
+                  accessibilityRole="checkbox"
+                  accessibilityState={{ checked }}
+                >
+                  {action.status === 'pending' ? (
+                    <View style={styles.checkboxWrap}>
+                      <Icon
+                        name={checked ? 'square-check' : 'square'}
+                        variant={checked ? 'solid' : 'regular'}
+                        size={18}
+                        color={checked ? colors.primary : colors.borderStrong}
+                      />
+                    </View>
+                  ) : null}
+
+                  <View style={styles.itemBody}>
+                    <Text
+                      style={[
+                        Typography.titleSm,
+                        {
+                          color:
+                            action.status === 'pending' && !checked
+                              ? colors.textTertiary
+                              : colors.textPure,
+                          textDecorationLine: isDelete ? 'line-through' : 'none',
+                        },
+                      ]}
+                    >
+                      {!isDelete && op.title ? `${op.currentTitle} -> ${op.title}` : op.currentTitle}
+                    </Text>
+
+                    <View style={styles.metaRow}>
+                      <CategoryTag category={isDelete ? 'HAPUS' : 'UBAH'} />
+                      {newRel ? <DeadlineLabel label={newRel} /> : null}
+                      {!isDelete && op.category ? (
+                        <CategoryTag category={op.category} />
+                      ) : null}
+                      {!isDelete && op.status ? (
+                        <CategoryTag category={op.status.toUpperCase()} />
+                      ) : null}
+                    </View>
+                  </View>
+                </Pressable>
+              );
+            })}
       </View>
 
       {action.status === 'pending' ? (
         <View style={styles.actionsRow}>
           <View style={styles.primaryAction}>
             <Button
-              label={`Simpan (${selectedIndices.length})`}
+              label={
+                action.type === 'manage_todos'
+                  ? `Terapkan (${selectedIndices.length})`
+                  : `Simpan (${selectedIndices.length})`
+              }
               variant="primary"
               fullWidth
               loading={submitting}

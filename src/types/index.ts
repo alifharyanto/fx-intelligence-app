@@ -32,6 +32,34 @@ export interface ProposeTodosActionMeta {
   savedTodoIds?: string[];
 }
 
+export interface TodoUpdateOperation {
+  op: 'update';
+  todoId: string;
+  currentTitle: string;
+  title?: string;
+  description?: string | null;
+  deadline?: string | null;
+  deadlineHasTime?: boolean;
+  category?: string;
+  status?: TodoStatus;
+}
+
+export interface TodoDeleteOperation {
+  op: 'delete';
+  todoId: string;
+  currentTitle: string;
+}
+
+export type TodoOperationItem = TodoUpdateOperation | TodoDeleteOperation;
+
+export interface ManageTodosActionMeta {
+  type: 'manage_todos';
+  status: 'pending' | 'saved' | 'dismissed';
+  operations: TodoOperationItem[];
+}
+
+export type ChatMessageActionMeta = ProposeTodosActionMeta | ManageTodosActionMeta;
+
 export interface WebSourceItem {
   url: string;
   domain: string;
@@ -40,7 +68,7 @@ export interface WebSourceItem {
 }
 
 export interface ChatMessageMeta {
-  action?: ProposeTodosActionMeta;
+  action?: ChatMessageActionMeta;
   sources?: WebSourceItem[];
   stopped?: boolean;
 }
@@ -121,6 +149,21 @@ export interface TodoCategoryItem {
 export interface GreetingItem {
   style: string;
   text: string;
+}
+
+export type HomeShortcutIcon =
+  | 'bolt'
+  | 'wand-magic-sparkles'
+  | 'clock'
+  | 'list-check'
+  | 'calendar-days'
+  | 'lightbulb'
+  | 'square-plus';
+
+export interface HomeShortcutItem {
+  label: string;
+  prompt: string;
+  icon: HomeShortcutIcon;
 }
 
 export type ReminderKind =

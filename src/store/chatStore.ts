@@ -13,9 +13,11 @@ import { useUiStore } from '@/store/uiStore';
 import {
   ChatConversation,
   ChatMessage,
+  ChatMessageActionMeta,
   PriorityItem,
   PriorityLevel,
   ProposedTodoItem,
+  TodoOperationItem,
   WebSourceItem,
 } from '@/types';
 
@@ -307,7 +309,19 @@ export const useChatStore = create<ChatState>((set, get) => ({
               flushPendingDeltas();
 
               const realId = String(payload.messageId ?? currentAiId);
-              const todos = (payload.todos ?? []) as ProposedTodoItem[];
+              const actionType = payload.type;
+              const nextAction: ChatMessageActionMeta =
+                actionType === 'manage_todos'
+                  ? {
+                      type: 'manage_todos',
+                      status: 'pending',
+                      operations: (payload.operations ?? []) as TodoOperationItem[],
+                    }
+                  : {
+                      type: 'propose_todos',
+                      status: 'pending',
+                      todos: (payload.todos ?? []) as ProposedTodoItem[],
+                    };
               currentAiId = realId;
 
               set((state) => ({
@@ -321,11 +335,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                         id: realId,
                         meta: {
                           ...m.meta,
-                          action: {
-                            type: 'propose_todos',
-                            status: 'pending',
-                            todos,
-                          },
+                          action: nextAction,
                         },
                       }
                     : m,
@@ -536,6 +546,18 @@ export const useChatStore = create<ChatState>((set, get) => ({
               }
               flushPendingDeltas();
               const realId = String(payload.messageId ?? currentAiId);
+              const nextAction: ChatMessageActionMeta =
+                payload.type === 'manage_todos'
+                  ? {
+                      type: 'manage_todos',
+                      status: 'pending',
+                      operations: (payload.operations ?? []) as TodoOperationItem[],
+                    }
+                  : {
+                      type: 'propose_todos',
+                      status: 'pending',
+                      todos: (payload.todos ?? []) as ProposedTodoItem[],
+                    };
               currentAiId = realId;
               set((state) => ({
                 thinkingPhase: null,
@@ -548,11 +570,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                         id: realId,
                         meta: {
                           ...m.meta,
-                          action: {
-                            type: 'propose_todos',
-                            status: 'pending',
-                            todos: (payload.todos ?? []) as ProposedTodoItem[],
-                          },
+                          action: nextAction,
                         },
                       }
                     : m,

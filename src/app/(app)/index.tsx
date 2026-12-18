@@ -69,7 +69,6 @@ export default function ChatScreen() {
   const confirmProposedTodos = useChatStore((state) => state.confirmProposedTodos);
   const dismissProposedTodos = useChatStore((state) => state.dismissProposedTodos);
 
-  const todos = useTodoStore((state) => state.todos);
   const fetchTodos = useTodoStore((state) => state.fetchTodos);
   const fetchCategories = useTodoStore((state) => state.fetchCategories);
 
@@ -259,12 +258,7 @@ export default function ChatScreen() {
       >
         <View style={styles.flex}>
           {messages.length === 0 && !isLoadingMessages && thinkingPhase === null ? (
-            <EmptyState
-              hasTodos={todos.length > 0}
-              onFillPrompt={handleFillPrompt}
-              onSendPrompt={handleSendShortcut}
-              onOpenFirstTodo={() => router.navigate('/(app)/todo')}
-            />
+            <EmptyState onSendPrompt={handleSendShortcut} />
           ) : (
             <FlatList
               ref={listRef}

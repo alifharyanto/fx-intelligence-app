@@ -4,11 +4,11 @@ import React, { useMemo, useState } from 'react';
 import {
   Linking,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { ScrollView as GestureScrollView } from 'react-native-gesture-handler';
 import Markdown, {
   MarkdownAstNode,
   MarkdownRuleRenderer,
@@ -42,12 +42,23 @@ export interface MessageAIProps {
 }
 
 /**
- * Menghapus sisa blok taskmate-todos (jika ada) dan menutup fence ``` yang belum tertutup saat streaming.
+ * Menghapus sisa blok taskmate-todos / taskmate-ops, membersihkan tag <br>,
+ * dan menutup fence ``` yang belum tertutup saat streaming.
  */
 function prepareSafeMarkdownForRender(raw: string): string {
   let cleaned = raw
-    .replace(/```taskmate-todos[\s\S]*?(?:```|$)/gi, '')
+    .replace(/```taskmate-(?:todos|ops)[\s\S]*?(?:```|$)/gi, '')
     .trim();
+
+  // Ganti <br> di dalam baris tabel dengan ', ' agar tabel tidak pecah, dan di luar tabel dengan '\n'
+  cleaned = cleaned
+    .split('\n')
+    .map((line) =>
+      /^\s*\|/.test(line)
+        ? line.replace(/<br\s*\/?>/gi, ', ')
+        : line.replace(/<br\s*\/?>/gi, '\n'),
+    )
+    .join('\n');
 
   const fenceMatches = cleaned.match(/```/g);
   if (fenceMatches && fenceMatches.length % 2 === 1) {
@@ -118,14 +129,18 @@ function MonochromeCodeBlock({ code, language }: CodeBlockProps) {
         </Pressable>
       </View>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+      <GestureScrollView
+        horizontal
+        nestedScrollEnabled
+        showsHorizontalScrollIndicator
+      >
         <Text
           selectable
           style={[styles.codeText, { color: colors.textPrimary }]}
         >
           {code.replace(/\n$/, '')}
         </Text>
-      </ScrollView>
+      </GestureScrollView>
     </View>
   );
 }
@@ -256,15 +271,23 @@ export const MessageAI = React.memo(function MessageAI({
         backgroundColor: colors.surfaceElevated,
       },
       th: {
+        flex: 0,
+        minWidth: 120,
+        maxWidth: 260,
         fontFamily: FontFamilies.sansMedium,
         color: colors.textPure,
-        padding: Spacing.gutterSm,
+        paddingHorizontal: Spacing.gutterMd,
+        paddingVertical: Spacing.gutterSm,
         borderColor: colors.border,
         borderBottomWidth: BorderWidth.hairline,
       },
       td: {
+        flex: 0,
+        minWidth: 120,
+        maxWidth: 260,
         color: colors.textPrimary,
-        padding: Spacing.gutterSm,
+        paddingHorizontal: Spacing.gutterMd,
+        paddingVertical: Spacing.gutterSm,
         borderColor: colors.border,
         borderTopWidth: BorderWidth.hairline,
       },
@@ -293,17 +316,20 @@ export const MessageAI = React.memo(function MessageAI({
         />
       ),
       table: (node: MarkdownAstNode, children) => (
-        <ScrollView
+        <GestureScrollView
           key={node.key}
           horizontal
-          showsHorizontalScrollIndicator={false}
+          nestedScrollEnabled
+          directionalLockEnabled
+          showsHorizontalScrollIndicator
           style={[
             styles.tableScroll,
             { borderColor: colors.border, borderRadius: Radius.sm },
           ]}
+          contentContainerStyle={styles.tableScrollContent}
         >
           <View>{children}</View>
-        </ScrollView>
+        </GestureScrollView>
       ),
       image: (node: MarkdownAstNode) => (
         <Text
@@ -410,7 +436,8 @@ export const MessageAI = React.memo(function MessageAI({
           </View>
         ) : null}
 
-        {action && action.type === 'propose_todos' ? (
+        {action &&
+        (action.type === 'propose_todos' || action.type === 'manage_todos') ? (
           <ProposedTodosCard
             messageId={message.id}
             action={action}
@@ -476,6 +503,9 @@ const styles = StyleSheet.create({
   tableScroll: {
     borderWidth: BorderWidth.hairline,
     marginVertical: Spacing.gutterSm,
+  },
+  tableScrollContent: {
+    flexGrow: 1,
   },
   sourcesRow: {
     flexDirection: 'row',

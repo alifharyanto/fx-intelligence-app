@@ -10,7 +10,7 @@ export interface AppInfoConfig {
   version: string;
   buildNumber: string;
   buildType: string;
-  releaseDate: string;
+  releaseDate?: string;
   platform: string;
   contactEmail: string;
   websiteUrl?: string;
@@ -29,13 +29,13 @@ export const APP_INFO: AppInfoConfig = {
   description:
     'FX Intelligence membantu merencanakan tugas, menyusun prioritas harian, dan berdiskusi secara fokus dalam satu asisten terpadu.',
   developer: 'FX Developer',
-  version: '1.0.0',
-  buildNumber: 'build.fxdev.18.1226.0001',
+  version: '3.0.0',
+  buildNumber: 'build.fxdev.18.1226.0210',
   buildType: 'Production APK',
-  releaseDate: 'Desember 2026',
+  // releaseDate: 'Desember 2026',
   platform: 'Android / iOS / Web (Expo)',
   contactEmail: 'fxdevelopers12@gmail.com',
-  license: 'Hak Cipta Terpelihara',
+  license: 'fx-developer.vercel.app/license',
 };
 
 /**
@@ -53,7 +53,7 @@ export function getAppInformationRows(): AppInfoRow[] {
     { label: 'Versi Aplikasi', value: APP_INFO.version, mono: true },
     { label: 'Build Number', value: APP_INFO.buildNumber, mono: true },
     { label: 'Tipe Build', value: APP_INFO.buildType, mono: true },
-    { label: 'Tanggal Rilis', value: APP_INFO.releaseDate },
+    // { label: 'Tanggal Rilis', value: APP_INFO.releaseDate },
     { label: 'Platform', value: APP_INFO.platform },
     { label: 'Kontak', value: APP_INFO.contactEmail, mono: true },
     { label: 'Lisensi', value: APP_INFO.license },

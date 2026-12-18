@@ -10,72 +10,16 @@ import { Spacing, Typography } from '@/constants/theme';
 import { formatLocalYmd } from '@/lib/relativeDate';
 import { apiGet } from '@/services/api';
 import { useThemeColors, useUiStore } from '@/store/uiStore';
-import { GreetingItem } from '@/types';
+import { GreetingItem, HomeShortcutIcon, HomeShortcutItem } from '@/types';
 
 const LAST_GREETING_KEY = '@fx/last-greeting-text';
 
-interface ShortcutDef {
-  id: string;
-  label: string;
-  prompt: string;
-  icon: IconName;
-  iconVariant: IconVariant;
+function getIconVariant(icon: HomeShortcutIcon): IconVariant {
+  if (icon === 'bolt' || icon === 'wand-magic-sparkles' || icon === 'list-check') {
+    return 'solid';
+  }
+  return 'regular';
 }
-
-const CREATE_SHORTCUTS: ShortcutDef[] = [
-  {
-    id: 'create-1',
-    label: 'Tambah tugas baru',
-    prompt: 'Tambahkan tugas: ',
-    icon: 'square-plus',
-    iconVariant: 'regular',
-  },
-  {
-    id: 'create-2',
-    label: 'Buat jadwal hari ini',
-    prompt: 'Buatkan jadwal untuk hari ini: ',
-    icon: 'calendar-days',
-    iconVariant: 'regular',
-  },
-  {
-    id: 'create-3',
-    label: 'Rencanakan minggu ini',
-    prompt: 'Rencanakan minggu ini: ',
-    icon: 'calendar-check',
-    iconVariant: 'regular',
-  },
-];
-
-const ANALYZE_SHORTCUTS: ShortcutDef[] = [
-  {
-    id: 'ana-1',
-    label: 'Tugas mana yang dikerjakan dulu?',
-    prompt: 'Tugas mana yang dikerjakan dulu?',
-    icon: 'bolt',
-    iconVariant: 'solid',
-  },
-  {
-    id: 'ana-2',
-    label: 'Analisis tugasku',
-    prompt: 'Analisis tugasku',
-    icon: 'wand-magic-sparkles',
-    iconVariant: 'solid',
-  },
-  {
-    id: 'ana-3',
-    label: 'Apa yang paling mepet?',
-    prompt: 'Apa yang paling mepet?',
-    icon: 'clock',
-    iconVariant: 'regular',
-  },
-  {
-    id: 'ana-4',
-    label: 'Ringkas jadwal besok',
-    prompt: 'Ringkas jadwal besok',
-    icon: 'list-check',
-    iconVariant: 'solid',
-  },
-];
 
 function pickDifferentGreeting(
   items: GreetingItem[],
@@ -88,22 +32,16 @@ function pickDifferentGreeting(
 }
 
 export interface EmptyStateProps {
-  hasTodos: boolean;
-  onFillPrompt: (prefix: string) => void;
   onSendPrompt: (prompt: string) => void;
-  onOpenFirstTodo: () => void;
 }
 
 /**
  * Halaman utama saat obrolan belum dimulai:
- * Sapaan harian dari /home/greetings (cache AsyncStorage per tanggal lokal) + 2 kelompok shortcut.
+ * - Sapaan harian dari /home/greetings
+ * - Rekomendasi shortcut dinamis dari AI (/home/shortcuts): jumlah bebas (bisa kosong),
+ *   dan saat diketuk langsung mengirim prompt ke AI tanpa perlu menekan Enter.
  */
-export function EmptyState({
-  hasTodos,
-  onFillPrompt,
-  onSendPrompt,
-  onOpenFirstTodo,
-}: EmptyStateProps) {
+export function EmptyState({ onSendPrompt }: EmptyStateProps) {
   const colors = useThemeColors();
   const userId = useUiStore((state) => state.user.id);
   const timezone = useUiStore((state) => state.user.timezone);
@@ -112,6 +50,7 @@ export function EmptyState({
     const idx = Math.floor(Math.random() * FALLBACK_GREETINGS.length);
     return FALLBACK_GREETINGS[idx].text;
   });
+  const [shortcuts, setShortcuts] = useState<HomeShortcutItem[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,26 +72,24 @@ export function EmptyState({
           }
         }
       } catch {
-        // Lanjut ambil dari server
+        // Lanjut fetch ke API
       }
 
-      if (!userId) return;
-
-      // Ambil dari API dengan batas tunggu 1.5 detik agar tidak terasa berkedip jika terlambat
       try {
         const timeoutPromise = new Promise<null>((resolve) =>
           setTimeout(() => resolve(null), 1500),
         );
-        const fetchPromise = apiGet<{ date: string; greetings: GreetingItem[] }>(
-          '/home/greetings',
-        ).then((res) => res.data.greetings);
+        const apiPromise = apiGet<{
+          date: string;
+          greetings: GreetingItem[];
+          source: 'ai' | 'fallback';
+        }>('/home/greetings').then((res) => res.data.greetings);
 
-        const apiItems = await Promise.race([fetchPromise, timeoutPromise]);
+        const apiItems = await Promise.race([apiPromise, timeoutPromise]);
 
-        // Tetap simpan ke cache bila fetch selesai belakangan
-        void fetchPromise
+        void apiPromise
           .then((items) => {
-            if (Array.isArray(items) && items.length > 0) {
+            if (items && items.length > 0) {
               return AsyncStorage.setItem(cacheKey, JSON.stringify(items));
             }
             return undefined;
@@ -169,7 +106,25 @@ export function EmptyState({
       }
     }
 
+    async function loadAiShortcuts() {
+      try {
+        const { data } = await apiGet<{
+          shortcuts: HomeShortcutItem[];
+          source: 'ai' | 'fallback';
+        }>('/home/shortcuts');
+
+        if (!cancelled && Array.isArray(data.shortcuts)) {
+          setShortcuts(data.shortcuts);
+        }
+      } catch {
+        if (!cancelled) {
+          setShortcuts([]);
+        }
+      }
+    }
+
     void loadGreeting();
+    void loadAiShortcuts();
     return () => {
       cancelled = true;
     };
@@ -195,57 +150,30 @@ export function EmptyState({
         </Text>
       </Animated.View>
 
-      {/* Kelompok 1: Buat tugas */}
-      <View style={styles.groupSection}>
-        <Text style={[Typography.monoXs, { color: colors.textSecondary }]}>
-          BUAT TUGAS
-        </Text>
-        <View style={styles.grid}>
-          {CREATE_SHORTCUTS.map((item, idx) => (
-            <SuggestionCard
-              key={item.id}
-              text={item.label}
-              icon={item.icon}
-              iconVariant={item.iconVariant}
-              fullWidth={idx === CREATE_SHORTCUTS.length - 1}
-              onPress={() => onFillPrompt(item.prompt)}
-            />
-          ))}
-        </View>
-      </View>
-
-      {/* Kelompok 2: Tanya dan analisis (sembunyikan bila todo kosong) */}
-      {hasTodos ? (
-        <View style={styles.groupSection}>
+      {/* Rekomendasi Shortcut Dinamis dari AI (boleh 0 item alias kosong) */}
+      {shortcuts.length > 0 ? (
+        <Animated.View entering={FadeIn.duration(220)} style={styles.groupSection}>
           <Text style={[Typography.monoXs, { color: colors.textSecondary }]}>
-            TANYA DAN ANALISIS
+            REKOMENDASI AI
           </Text>
           <View style={styles.grid}>
-            {ANALYZE_SHORTCUTS.map((item) => (
-              <SuggestionCard
-                key={item.id}
-                text={item.label}
-                icon={item.icon}
-                iconVariant={item.iconVariant}
-                onPress={() => onSendPrompt(item.prompt)}
-              />
-            ))}
+            {shortcuts.map((item, idx) => {
+              const isOddLast =
+                shortcuts.length % 2 === 1 && idx === shortcuts.length - 1;
+              return (
+                <SuggestionCard
+                  key={`${item.label}-${idx}`}
+                  text={item.label}
+                  icon={item.icon as IconName}
+                  iconVariant={getIconVariant(item.icon)}
+                  fullWidth={isOddLast}
+                  onPress={() => onSendPrompt(item.prompt)}
+                />
+              );
+            })}
           </View>
-        </View>
-      ) : (
-        <View style={styles.groupSection}>
-          <Text style={[Typography.monoXs, { color: colors.textSecondary }]}>
-            MULAI CEPAT
-          </Text>
-          <SuggestionCard
-            text="Tambah tugas pertamamu"
-            icon="list-check"
-            iconVariant="solid"
-            fullWidth
-            onPress={onOpenFirstTodo}
-          />
-        </View>
-      )}
+        </Animated.View>
+      ) : null}
     </ScrollView>
   );
 }
@@ -255,18 +183,16 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: Spacing.pageMargin,
-    paddingVertical: Spacing.section,
+    paddingVertical: Spacing.gutterXl,
     gap: Spacing.section,
   },
   greetingBlock: {
     alignItems: 'center',
-    gap: Spacing.gutterMd,
+    gap: Spacing.gutterLg,
     paddingHorizontal: Spacing.gutterSm,
   },
   greetingText: {
     textAlign: 'center',
-    fontSize: 21,
-    lineHeight: 30,
   },
   groupSection: {
     gap: Spacing.gutterSm,
@@ -274,7 +200,6 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: Spacing.gutterSm,
+    gap: Spacing.gutterSm,
   },
 });
