@@ -52,6 +52,7 @@ export default function ChatScreen() {
   const messages = useChatStore((state) => state.messages);
   const isLoadingMessages = useChatStore((state) => state.isLoadingMessages);
   const thinkingPhase = useChatStore((state) => state.thinkingPhase);
+  const thinkingSteps = useChatStore((state) => state.thinkingSteps);
   const isStreaming = useChatStore((state) => state.isStreaming);
   const streamingMessageId = useChatStore((state) => state.streamingMessageId);
   const errorMessage = useChatStore((state) => state.errorMessage);
@@ -299,7 +300,9 @@ export default function ChatScreen() {
               }
               ListFooterComponent={
                 <View style={styles.footerStatus}>
-                  {thinkingPhase ? <TypingIndicator phase={thinkingPhase} /> : null}
+                  {thinkingPhase ? (
+                    <TypingIndicator phase={thinkingPhase} steps={thinkingSteps} />
+                  ) : null}
                   {errorMessage ? (
                     <View
                       style={[

@@ -16,12 +16,14 @@ import {
   PriorityItem,
   PriorityLevel,
   ProposedTodoItem,
+  WebSourceItem,
 } from '@/types';
 
 export type ThinkingPhase =
   | null
   | 'thinking'
   | 'searching_web'
+  | 'analyzing'
   | 'preparing_todos';
 
 interface AnalyzeApiResult {
@@ -46,6 +48,7 @@ interface ChatState {
   isLoadingConversations: boolean;
   isLoadingMessages: boolean;
   thinkingPhase: ThinkingPhase;
+  thinkingSteps: string[];
   isStreaming: boolean;
   streamingMessageId: string | null;
   errorMessage: string | null;
@@ -99,6 +102,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   isLoadingConversations: false,
   isLoadingMessages: false,
   thinkingPhase: null,
+  thinkingSteps: [],
   isStreaming: false,
   streamingMessageId: null,
   errorMessage: null,
@@ -223,6 +227,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set((state) => ({
       messages: [...state.messages, optimisticUser, optimisticAi],
       thinkingPhase: 'thinking',
+      thinkingSteps: ['Memahami pertanyaan & konteks tugasmu...'],
       isStreaming: true,
       streamingMessageId: tempAiId,
     }));
@@ -258,20 +263,33 @@ export const useChatStore = create<ChatState>((set, get) => ({
               }));
             } else if (eventName === 'status') {
               const phase = payload.phase;
+              const detail =
+                typeof payload.detail === 'string' ? payload.detail.trim() : '';
               if (
                 phase === 'thinking' ||
                 phase === 'searching_web' ||
+                phase === 'analyzing' ||
                 phase === 'preparing_todos'
               ) {
-                set({ thinkingPhase: phase });
+                set((state) => ({
+                  thinkingPhase: phase,
+                  thinkingSteps:
+                    detail && !state.thinkingSteps.includes(detail)
+                      ? [...state.thinkingSteps, detail]
+                      : state.thinkingSteps,
+                }));
               }
             } else if (eventName === 'delta') {
               const deltaText = String(payload.text ?? '');
               if (!deltaText) return;
 
               const currentPhase = get().thinkingPhase;
-              if (currentPhase === 'thinking' || currentPhase === 'searching_web') {
-                set({ thinkingPhase: null });
+              if (
+                currentPhase === 'thinking' ||
+                currentPhase === 'searching_web' ||
+                currentPhase === 'analyzing'
+              ) {
+                set({ thinkingPhase: null, thinkingSteps: [] });
               }
 
               pendingDeltaBuffer += deltaText;
@@ -294,6 +312,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
 
               set((state) => ({
                 thinkingPhase: null,
+                thinkingSteps: [],
                 streamingMessageId: realId,
                 messages: state.messages.map((m) =>
                   m.id === tempAiId || m.id === realId
@@ -301,6 +320,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                         ...m,
                         id: realId,
                         meta: {
+                          ...m.meta,
                           action: {
                             type: 'propose_todos',
                             status: 'pending',
@@ -311,6 +331,26 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     : m,
                 ),
               }));
+            } else if (eventName === 'sources') {
+              const realId = String(payload.messageId ?? currentAiId);
+              const sources = (payload.sources ?? []) as WebSourceItem[];
+              currentAiId = realId;
+              if (sources.length > 0) {
+                set((state) => ({
+                  messages: state.messages.map((m) =>
+                    m.id === tempAiId || m.id === realId
+                      ? {
+                          ...m,
+                          id: realId,
+                          meta: {
+                            ...m.meta,
+                            sources,
+                          },
+                        }
+                      : m,
+                  ),
+                }));
+              }
             } else if (eventName === 'done') {
               if (deltaFlushTimer) {
                 clearTimeout(deltaFlushTimer);
@@ -322,6 +362,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
               currentAiId = realId;
               set((state) => ({
                 thinkingPhase: null,
+                thinkingSteps: [],
                 isStreaming: false,
                 streamingMessageId: null,
                 messages: state.messages.map((m) =>
@@ -426,6 +467,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({
       messages: [...withoutLastAi, placeholder],
       thinkingPhase: 'thinking',
+      thinkingSteps: ['Memahami ulang pertanyaan...'],
       isStreaming: true,
       streamingMessageId: tempAiId,
     });
@@ -453,19 +495,32 @@ export const useChatStore = create<ChatState>((set, get) => ({
           onEvent: (eventName, payload) => {
             if (eventName === 'status') {
               const phase = payload.phase;
+              const detail =
+                typeof payload.detail === 'string' ? payload.detail.trim() : '';
               if (
                 phase === 'thinking' ||
                 phase === 'searching_web' ||
+                phase === 'analyzing' ||
                 phase === 'preparing_todos'
               ) {
-                set({ thinkingPhase: phase });
+                set((state) => ({
+                  thinkingPhase: phase,
+                  thinkingSteps:
+                    detail && !state.thinkingSteps.includes(detail)
+                      ? [...state.thinkingSteps, detail]
+                      : state.thinkingSteps,
+                }));
               }
             } else if (eventName === 'delta') {
               const deltaText = String(payload.text ?? '');
               if (!deltaText) return;
               const currentPhase = get().thinkingPhase;
-              if (currentPhase === 'thinking' || currentPhase === 'searching_web') {
-                set({ thinkingPhase: null });
+              if (
+                currentPhase === 'thinking' ||
+                currentPhase === 'searching_web' ||
+                currentPhase === 'analyzing'
+              ) {
+                set({ thinkingPhase: null, thinkingSteps: [] });
               }
               pendingDeltaBuffer += deltaText;
               if (!deltaFlushTimer) {
@@ -484,6 +539,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
               currentAiId = realId;
               set((state) => ({
                 thinkingPhase: null,
+                thinkingSteps: [],
                 streamingMessageId: realId,
                 messages: state.messages.map((m) =>
                   m.id === tempAiId || m.id === realId
@@ -491,6 +547,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
                         ...m,
                         id: realId,
                         meta: {
+                          ...m.meta,
                           action: {
                             type: 'propose_todos',
                             status: 'pending',
@@ -501,6 +558,26 @@ export const useChatStore = create<ChatState>((set, get) => ({
                     : m,
                 ),
               }));
+            } else if (eventName === 'sources') {
+              const realId = String(payload.messageId ?? currentAiId);
+              const sources = (payload.sources ?? []) as WebSourceItem[];
+              currentAiId = realId;
+              if (sources.length > 0) {
+                set((state) => ({
+                  messages: state.messages.map((m) =>
+                    m.id === tempAiId || m.id === realId
+                      ? {
+                          ...m,
+                          id: realId,
+                          meta: {
+                            ...m.meta,
+                            sources,
+                          },
+                        }
+                      : m,
+                  ),
+                }));
+              }
             } else if (eventName === 'done') {
               if (deltaFlushTimer) {
                 clearTimeout(deltaFlushTimer);

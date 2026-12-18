@@ -32,8 +32,16 @@ export interface ProposeTodosActionMeta {
   savedTodoIds?: string[];
 }
 
+export interface WebSourceItem {
+  url: string;
+  domain: string;
+  faviconUrl: string;
+  title: string;
+}
+
 export interface ChatMessageMeta {
   action?: ProposeTodosActionMeta;
+  sources?: WebSourceItem[];
   stopped?: boolean;
 }
 

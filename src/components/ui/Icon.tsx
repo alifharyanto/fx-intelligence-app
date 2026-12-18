@@ -20,6 +20,7 @@ export type IconName =
   | 'rotate'
   | 'thumbs-up'
   | 'chevron-down'
+  | 'chevron-up'
   | 'chevron-right'
   | 'check'
   | 'magnifying-glass'

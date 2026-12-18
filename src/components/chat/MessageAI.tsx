@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import * as Clipboard from 'expo-clipboard';
 import React, { useMemo, useState } from 'react';
 import {
@@ -18,7 +19,6 @@ import { MessageActions } from '@/components/chat/MessageActions';
 import { ProposedTodosCard } from '@/components/chat/ProposedTodosCard';
 import { PriorityAnalysisMessage } from '@/components/priority/PriorityAnalysisMessage';
 import { Icon } from '@/components/ui/Icon';
-import { LogoMark } from '@/components/ui/svg/LogoMark';
 import {
   BorderWidth,
   FontFamilies,
@@ -151,6 +151,7 @@ export const MessageAI = React.memo(function MessageAI({
 
   const hasPriorities = Boolean(message.priorities && message.priorities.length > 0);
   const action = message.meta?.action;
+  const webSources = message.meta?.sources ?? [];
 
   const renderedMarkdown = useMemo(
     () => prepareSafeMarkdownForRender(message.content),
@@ -346,7 +347,6 @@ export const MessageAI = React.memo(function MessageAI({
         accessibilityRole="text"
       >
         <View style={styles.brandRow}>
-          <LogoMark size={24} />
           <Text style={[Typography.monoXs, { color: colors.textSecondary }]}>
             {hasPriorities
               ? `${aiName.toUpperCase()} · ANALISIS`
@@ -375,6 +375,38 @@ export const MessageAI = React.memo(function MessageAI({
             >
               {renderedMarkdown}
             </Markdown>
+          </View>
+        ) : null}
+
+        {!isStreamingThis && webSources.length > 0 ? (
+          <View style={styles.sourcesRow}>
+            {webSources.map((src) => (
+              <Pressable
+                key={src.domain}
+                onPress={() => {
+                  if (isSafeExternalUrl(src.url)) {
+                    void Linking.openURL(src.url).catch(() => {});
+                  }
+                }}
+                style={({ pressed }) => [
+                  styles.sourceIconBadge,
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.borderStrong,
+                    borderRadius: Radius.full,
+                  },
+                  pressed && { opacity: 0.7 },
+                ]}
+                accessibilityRole="link"
+                accessibilityLabel={src.domain}
+              >
+                <Image
+                  source={{ uri: src.faviconUrl }}
+                  style={styles.sourceFavicon}
+                  contentFit="contain"
+                />
+              </Pressable>
+            ))}
           </View>
         ) : null}
 
@@ -444,5 +476,24 @@ const styles = StyleSheet.create({
   tableScroll: {
     borderWidth: BorderWidth.hairline,
     marginVertical: Spacing.gutterSm,
+  },
+  sourcesRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
+  },
+  sourceIconBadge: {
+    width: 28,
+    height: 28,
+    borderWidth: BorderWidth.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sourceFavicon: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
   },
 });

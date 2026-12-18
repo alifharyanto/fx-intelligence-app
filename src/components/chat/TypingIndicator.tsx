@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -8,10 +8,10 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { LogoMark } from '@/components/ui/svg/LogoMark';
-import { Radius, Spacing, Typography } from '@/constants/theme';
+import { Icon } from '@/components/ui/Icon';
+import { BorderWidth, Radius, Spacing, Typography } from '@/constants/theme';
 import { ThinkingPhase } from '@/store/chatStore';
-import { useThemeColors } from '@/store/uiStore';
+import { useThemeColors, useUiStore } from '@/store/uiStore';
 
 const THINKING_PHRASES = [
   'Sedang berpikir...',
@@ -45,15 +45,18 @@ function AnimatedDot({ delayMs, color }: { delayMs: number; color: string }) {
 
 export interface TypingIndicatorProps {
   phase: Exclude<ThinkingPhase, null>;
+  steps?: string[];
 }
 
 /**
  * Indikator berpikir monokrom dengan animasi pulsa opacity + titik bergerak,
- * berganti frasa setiap 3 detik saat menunggu respons AI.
+ * serta dropdown detail proses berpikir AI.
  */
-export function TypingIndicator({ phase }: TypingIndicatorProps) {
+export function TypingIndicator({ phase, steps = [] }: TypingIndicatorProps) {
   const colors = useThemeColors();
+  const aiName = useUiStore((state) => state.aiPersonalization.aiName);
   const [phraseIndex, setPhraseIndex] = useState(0);
+  const [expanded, setExpanded] = useState(true);
   const labelOpacity = useSharedValue(1);
 
   useEffect(() => {
@@ -82,20 +85,30 @@ export function TypingIndicator({ phase }: TypingIndicatorProps) {
   const label =
     phase === 'searching_web'
       ? 'Mencari di internet...'
-      : phase === 'preparing_todos'
-        ? 'Menyiapkan tugas...'
-        : THINKING_PHRASES[phraseIndex];
+      : phase === 'analyzing'
+        ? 'Menganalisa jawaban...'
+        : phase === 'preparing_todos'
+          ? 'Menyiapkan tugas...'
+          : THINKING_PHRASES[phraseIndex];
+
+  const hasSteps = steps.length > 0;
 
   return (
     <View style={styles.container}>
       <View style={styles.brandRow}>
-        <LogoMark size={24} />
         <Text style={[Typography.monoXs, { color: colors.textSecondary }]}>
-          FX INTELLIGENCE
+          {aiName.toUpperCase()}
         </Text>
       </View>
 
-      <View style={styles.statusRow} accessibilityLabel={label}>
+      <Pressable
+        onPress={() => {
+          if (hasSteps) setExpanded((prev) => !prev);
+        }}
+        style={styles.statusRow}
+        accessibilityRole={hasSteps ? 'button' : 'text'}
+        accessibilityLabel={label}
+      >
         <View style={styles.dotsRow}>
           <AnimatedDot delayMs={0} color={colors.textPure} />
           <AnimatedDot delayMs={160} color={colors.textPure} />
@@ -106,19 +119,52 @@ export function TypingIndicator({ phase }: TypingIndicatorProps) {
         >
           {label}
         </Animated.Text>
-      </View>
+        {hasSteps ? (
+          <Icon
+            name={expanded ? 'chevron-up' : 'chevron-down'}
+            variant="solid"
+            size={12}
+            color={colors.textTertiary}
+          />
+        ) : null}
+      </Pressable>
+
+      {hasSteps && expanded ? (
+        <View
+          style={[
+            styles.stepsDropdown,
+            { borderLeftColor: colors.borderStrong },
+          ]}
+        >
+          {steps.map((step, idx) => {
+            const isLast = idx === steps.length - 1;
+            return (
+              <Text
+                key={`${step}-${idx}`}
+                style={[
+                  Typography.monoXs,
+                  {
+                    color: isLast ? colors.textPrimary : colors.textTertiary,
+                  },
+                ]}
+              >
+                {step}
+              </Text>
+            );
+          })}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    gap: Spacing.gutterSm,
+    gap: Spacing.gutterXs,
   },
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Spacing.gutterSm,
   },
   statusRow: {
     flexDirection: 'row',
@@ -135,5 +181,12 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: Radius.full,
+  },
+  stepsDropdown: {
+    marginLeft: Spacing.gutterXs,
+    paddingLeft: Spacing.gutterMd,
+    borderLeftWidth: BorderWidth.hairline,
+    gap: Spacing.gutterXs,
+    paddingVertical: 2,
   },
 });
